@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Random Image Generator</title>
+  <style>
+    body {
+      margin: 0;
+      background: #0f0f0f;
+      color: #eaeaea;
+      font-family: system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+
+    canvas {
+      border: 1px solid #333;
+      image-rendering: pixelated;
+    }
+
+    button {
+      margin-top: 12px;
+      padding: 8px 14px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="canvas" width="256" height="256"></canvas>
+<button onclick="generate()">Generate New Image</button>
+
+<script>
+  const canvas = document.getElementById("canvas");
+  const ctx = canvas.getContext("2d");
+
+  const WIDTH = canvas.width;
+  const HEIGHT = canvas.height;
+
+  // required pixel (correctly rounded)
+  const REQUIRED_PIXEL = {
+    r: 55,
+    g: 183,
+    b: 18
+  };
+
+  function generate() {
+    const imageData = ctx.createImageData(WIDTH, HEIGHT);
+    const data = imageData.data;
+
+    // fill with random pixels
+    for (let i = 0; i < data.length; i += 4) {
+      data[i]     = Math.floor(Math.random() * 256);
+      data[i + 1] = Math.floor(Math.random() * 256);
+      data[i + 2] = Math.floor(Math.random() * 256);
+      data[i + 3] = 255;
+    }
+
+    // guarantee at least one exact pixel
+    const x = Math.floor(Math.random() * WIDTH);
+    const y = Math.floor(Math.random() * HEIGHT);
+    const index = (y * WIDTH + x) * 4;
+
+    data[index]     = REQUIRED_PIXEL.r;
+    data[index + 1] = REQUIRED_PIXEL.g;
+    data[index + 2] = REQUIRED_PIXEL.b;
+    data[index + 3] = 255;
+
+    ctx.putImageData(imageData, 0, 0);
+  }
+
+  generate();
+</script>
+
+</body>
+</html>
